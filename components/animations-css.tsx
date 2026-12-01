@@ -305,6 +305,7 @@ export function AnimationsCSS() {
                           key={`${card.id}-${drawnCount}`}
                           id={`draw_${card.id}`}
                           powerIds={card.powerIds}
+                           className="slide-right"
                           // TODO: Ajouter la classe d'animation pour que la carte se retourne déplace vers la droite
                         />
                       );
