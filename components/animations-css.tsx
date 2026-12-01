@@ -54,8 +54,20 @@ export function AnimationsCSS() {
     // Regardez plus bas pour utiliser la propriété className directement sur l'élément!
     
     // TODO: Cacher: Pour cacher, il faut d'abord ajouter la classe "fade-out" à la carte, puis attendre 500ms pour que l'animation se termine avant de mettre à jour l'état
-    
-    setCardVisible(visible);
+    if(visible) {
+      setCardVisible(true);
+      // La classe "fade-in" est appliquée automatiquement via le rendu conditionnel dans le JSX.
+    }
+    else {
+      const cardElement = document.getElementById(firstCardId);
+
+      cardElement!.classList.add("fade-out");
+
+      // On attend 500ms pour que l'animation de disparition se termine avant de mettre à jour l'état.
+      await new Promise(resolve => setTimeout(resolve, 500));
+      setCardVisible(visible);
+    }
+    //setCardVisible(visible);
   }
 
   const attackingCardsIds = ["playerCardId", "opponentCardId"];
@@ -64,11 +76,27 @@ export function AnimationsCSS() {
     // TODO: Il faut obtenir l'élément du DOM correspondant à la carte du côté spécifié 
     // Les ids utilisés sont dans l'array attackingCardsIds juste au-dessus de cette fonction.
     // Il y a deux animations possibles : "player-attack" et "opponent-attack"
+    const cardElement = document.getElementById(`${side}CardId`);
+    if (cardElement) {
+      let animationClass = `${side}-attack`;
+      cardElement.classList.remove(animationClass);
+      void cardElement.offsetWidth; // Forcer un reflow
+      cardElement.classList.add(animationClass);
+    }
   }
   
   function activatePower() {
     // TODO: Il faut obtenir l'élément du DOM correspondant à la carte et au pouvoir sélectionnés
     // puis lui appliquer la classe "power-active" pour déclencher l'animation.
+    const powerElement = document.getElementById(`${selectedCardId}_${selectedPowerId}`);
+
+    if (!powerElement) {
+      return;
+    }
+
+    powerElement.classList.remove("power-active");
+    void powerElement.offsetWidth; // Forcer un reflow
+    powerElement.classList.add("power-active");
   }
 
   // Il y a peu de choses à faire dans le reste du code, il y a 2 TODOs à compléter
@@ -93,7 +121,7 @@ export function AnimationsCSS() {
             </div>
             <div className="demo-stage hand-stage" aria-label="Démonstration de l’apparition des cartes">
               <div className="card-row">
-                {cardVisible && <PlayingCard id={firstCardId} /* TODO: On peut mettre la classe d'animation fade-in ici, comme ça l'objet l'a dès qu'il existe*//>}
+                {cardVisible && <PlayingCard id={firstCardId} className="fade-in"/* TODO: On peut mettre la classe d'animation fade-in ici, comme ça l'objet l'a dès qu'il existe*//>}
               </div>
             </div>
           </article>
@@ -149,7 +177,7 @@ export function AnimationsCSS() {
             <div className="demo-stage mana-stage" aria-label={`Cartes jouables avec ${mana} manas`}>
               <div className="card-row">
                 {costCards.map((card) => (
-                  <PlayingCard key={card.id} id={card.id} manaCost={card.cost} /*TODO ajouter le className pour jouer l'animation *//>
+                  <PlayingCard key={card.id} id={card.id} manaCost={card.cost}  className={card.cost <= mana ? "card-can-be-played" : ""}/*TODO ajouter le className pour jouer l'animation *//>
                 ))}
               </div>
             </div>
@@ -213,6 +241,7 @@ export function AnimationsCSS() {
                   <PlayingCard
                     id="simple_c42"
                     powerIds={powerCards[0].powerIds}
+                     className="flip-scale-up-ver"
                     // TODO: Ajouter la classe d'animation pour que la carte se retourne
                   />
                 )}
